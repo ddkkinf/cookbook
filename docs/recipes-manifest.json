@@ -1,9 +1,11 @@
 {
-  "generatedAt": "2026-12-02T12:58:36.824Z",
+  "generatedAt": "2026-12-02T13:40:19.211Z",
   "contentHash": "18:120403:8d73143f591dd906",
   "imageHashes": {
     "images/app-icon-192.png": "b862110115",
     "images/app-icon-512.png": "68e09085bc",
+    "images/app-icon-maskable-512.png": "8dbb27578e",
+    "images/apple-touch-icon.png": "661b2fe228",
     "images/recipes/butadon-hero.jpg": "971157a838",
     "images/recipes/butadon-step.jpg": "c4b68a9bac",
     "images/recipes/chongal-saesongi-hero.jpg": "d4a3cc5098",

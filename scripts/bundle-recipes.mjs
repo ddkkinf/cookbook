@@ -128,6 +128,17 @@ if (stampHtml) {
             fs.writeFileSync(indexHtmlPath, updatedHtml, 'utf8');
         }
     }
+    const swPath = path.join(docsDir, 'sw.js');
+    if (fs.existsSync(swPath)) {
+        const sw = fs.readFileSync(swPath, 'utf8');
+        const updatedSw = sw.replace(
+            /const CACHE_VERSION = '[^']+';/,
+            `const CACHE_VERSION = 'dev-cook-${versionStamp}';`
+        );
+        if (updatedSw !== sw) {
+            fs.writeFileSync(swPath, updatedSw, 'utf8');
+        }
+    }
 }
 
 console.log(`Bundled ${bundled.length} recipe(s) & ${Object.keys(imageHashes).length} image hash(es) (hash=${contentHash})`);

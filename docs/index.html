@@ -3,11 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0F172A">
+    <meta name="theme-color" content="#F8F9FA">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="개발자의레시피">
-    <link rel="icon" type="image/png" href="./images/app-icon-192.png">
-    <link rel="apple-touch-icon" href="./images/app-icon-192.png">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="./images/app-icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./images/apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="./images/app-icon-192.png">
     <title>개발자의레시피 · Developer's Recipe</title>
     <!-- Fonts (online progressive enhancement, graceful system fallback offline) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +22,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Offline-bundled Marked.js & Bundled Recipes -->
     <script src="./vendor/marked.min.js"></script>
-    <script src="./bundled-recipes.js?v=mx64tg9l"></script>
+    <script src="./bundled-recipes.js?v=mx66b34c"></script>
     <style>
         :root {
             --primary: #E63946;
@@ -43,6 +48,10 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        html, body {
+            overscroll-behavior-y: none;
+        }
+
         body {
             font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
             background-color: var(--bg);
@@ -51,6 +60,103 @@
             overflow-x: hidden;
             padding-top: var(--safe-top);
             padding-bottom: calc(6.5rem + var(--safe-bottom));
+        }
+
+        /* PWA / iPhone Home Screen Install Banner */
+        .pwa-install-banner {
+            background: linear-gradient(135deg, #EFF6FF 0%, #F0FDF4 100%);
+            border: 1.5px solid #BFDBFE;
+            border-radius: 16px;
+            padding: 0.9rem 1rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.06);
+        }
+
+        .pwa-install-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .pwa-install-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #1E3A8A;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .pwa-install-desc {
+            font-size: 0.8rem;
+            color: #334155;
+            line-height: 1.48;
+        }
+
+        .pwa-install-steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin-top: 0.45rem;
+        }
+
+        .pwa-step-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #1E40AF;
+            background: #FFFFFF;
+            border: 1px solid #BFDBFE;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+        }
+
+        .pwa-install-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-shrink: 0;
+        }
+
+        .pwa-install-btn {
+            background: #1D4ED8;
+            color: white;
+            border: none;
+            border-radius: 999px;
+            padding: 0.42rem 0.85rem;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .pwa-dismiss-btn {
+            background: transparent;
+            border: none;
+            color: #64748B;
+            font-size: 1.05rem;
+            line-height: 1;
+            padding: 0.2rem 0.35rem;
+            cursor: pointer;
+        }
+
+        .pwa-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: #ECFDF5;
+            border: 1px solid #A7F3D0;
+            color: #065F46;
+            font-size: 0.79rem;
+            font-weight: 700;
+            padding: 0.38rem 0.78rem;
+            border-radius: 10px;
         }
 
         /* Layout */
@@ -2585,6 +2691,8 @@
             </div>
         </div>
 
+        <div id="home-pwa-banner"></div>
+
         <div class="home-section-block">
             <div class="home-section-header">
                 <h2>🧭 메인 메뉴</h2>
@@ -2831,6 +2939,85 @@
     const modal = document.getElementById('recipe-modal');
     const modalBody = document.getElementById('modal-body');
     const isNativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    const PWA_DISMISS_KEY = 'cookbook_pwa_banner_dismissed_v1';
+    const isIOSDevice = (typeof navigator !== 'undefined') && (
+        /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+        (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)
+    );
+    const isStandalonePWA = !isNativeApp && (
+        (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) ||
+        (typeof navigator !== 'undefined' && navigator.standalone === true)
+    );
+    let deferredPwaPrompt = null;
+
+    function isPwaBannerDismissed() {
+        try { return localStorage.getItem(PWA_DISMISS_KEY) === '1'; } catch (_) { return false; }
+    }
+
+    function dismissPwaBanner() {
+        try { localStorage.setItem(PWA_DISMISS_KEY, '1'); } catch (_) {}
+        const el = document.getElementById('home-pwa-banner');
+        if (el) el.innerHTML = '';
+    }
+
+    async function triggerPwaInstallPrompt() {
+        if (!deferredPwaPrompt) {
+            showToast('📱 브라우저 메뉴에서 [홈 화면에 추가]를 눌러 설치해 주세요!');
+            return;
+        }
+        try {
+            deferredPwaPrompt.prompt();
+            const choice = await deferredPwaPrompt.userChoice;
+            deferredPwaPrompt = null;
+            renderHomePwaBanner();
+            if (currentTab === 'settings') renderSettingsView();
+            if (choice && choice.outcome === 'accepted') {
+                showToast('🎉 홈 화면에 웹앱(PWA)이 추가되었습니다!');
+            }
+        } catch (_) {}
+    }
+
+    function renderHomePwaBanner() {
+        const el = document.getElementById('home-pwa-banner');
+        if (!el) return;
+        if (isNativeApp || isStandalonePWA || isPwaBannerDismissed()) {
+            el.innerHTML = '';
+            return;
+        }
+        if (isIOSDevice) {
+            el.innerHTML = `
+                <div class="pwa-install-banner">
+                    <div class="pwa-install-body">
+                        <div class="pwa-install-title">🍎 아이폰 홈 화면에 앱(PWA)으로 추가하기</div>
+                        <div class="pwa-install-desc">Safari 하단 <strong>공유 버튼(⎋)</strong>을 누른 뒤 <strong>홈 화면에 추가</strong>를 선택하면 전체화면 앱처럼 오프라인에서도 바로 쓸 수 있어요!</div>
+                        <div class="pwa-install-steps">
+                            <span class="pwa-step-pill">1️⃣ 공유 (⎋)</span>
+                            <span class="pwa-step-pill">2️⃣ 홈 화면에 추가 (+)</span>
+                            <span class="pwa-step-pill">3️⃣ 추가</span>
+                        </div>
+                    </div>
+                    <button class="pwa-dismiss-btn" onclick="dismissPwaBanner()" aria-label="안내 닫기">✕</button>
+                </div>
+            `;
+            return;
+        }
+        if (deferredPwaPrompt) {
+            el.innerHTML = `
+                <div class="pwa-install-banner">
+                    <div class="pwa-install-body">
+                        <div class="pwa-install-title">📲 홈 화면에 웹앱(PWA)으로 바로 설치</div>
+                        <div class="pwa-install-desc">앱 아이콘으로 바로 실행하고 오프라인에서도 모든 레시피와 일러스트를 열람할 수 있습니다.</div>
+                    </div>
+                    <div class="pwa-install-actions">
+                        <button class="pwa-install-btn" onclick="triggerPwaInstallPrompt()">설치하기</button>
+                        <button class="pwa-dismiss-btn" onclick="dismissPwaBanner()" aria-label="안내 닫기">✕</button>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+        el.innerHTML = '';
+    }
 
     function saveAppSettings() {
         try {
@@ -5026,15 +5213,30 @@
             </div>
 
             <div class="settings-card">
-                <div class="settings-card-title">👨‍💻 앱 정보 & 업데이트</div>
+                <div class="settings-card-title">👨‍💻 앱 정보 & 설치 · 업데이트</div>
                 <p class="settings-card-desc">
                     <strong>개발자의레시피 (&lt;/&gt; Developer's Recipe)</strong> · 버전 <code>v1.5</code><br>
-                    레시피 내용 및 일러스트 변경은 앱 재설치 없이 자동 동기화되며, 앱 기능 업데이트가 있을 때만 아래 APK를 덮어쓰기 설치하시면 됩니다.
+                    레시피 내용 및 일러스트 변경은 앱 재설치 없이 자동 동기화되며, 아이폰(Safari)·안드로이드·PC 모두 <strong>홈 화면 웹앱(PWA)</strong>으로 설치해 오프라인에서도 사용할 수 있습니다.
                 </p>
+                ${isStandalonePWA ? `
+                <div style="margin-bottom: 0.7rem;">
+                    <span class="pwa-status-badge">✨ ${isIOSDevice ? '아이폰 웹앱(PWA)' : '웹앱(PWA)'} 전체화면 모드 실행 중 · 오프라인 지원</span>
+                </div>` : ''}
+                ${(!isNativeApp && !isStandalonePWA && isIOSDevice) ? `
+                <div class="unit-preview-note" style="margin-bottom: 0.75rem;">
+                    🍎 <strong>아이폰 홈 화면에 앱으로 추가하는 법:</strong><br>
+                    1. Safari 하단 <strong>공유 버튼(⎋)</strong> 탭<br>
+                    2. 아래로 내려 <strong>[홈 화면에 추가 (+)]</strong> 탭 → 우측 상단 <strong>[추가]</strong>
+                </div>` : ''}
                 <div class="settings-btn-row">
+                    ${(!isNativeApp && !isStandalonePWA && deferredPwaPrompt) ? `
+                    <button class="settings-action-btn primary" onclick="triggerPwaInstallPrompt()">
+                        📲 홈 화면에 웹앱(PWA) 바로 설치
+                    </button>` : ''}
+                    ${!isIOSDevice ? `
                     <a class="settings-action-btn" href="https://github.com/ddkkinf/cookbook/releases/latest/download/dev-cook.apk" target="_blank" onclick="this.href='https://github.com/ddkkinf/cookbook/releases/latest/download/dev-cook.apk?t='+Date.now()">
                         📲 ${isNativeApp ? '최신 앱(APK) 업데이트 받기' : '안드로이드 앱(APK) 다운로드'}
-                    </a>
+                    </a>` : ''}
                 </div>
             </div>
         `;
@@ -6510,7 +6712,31 @@
         syncRecipesFromGitHub(false, 'network_online');
     });
 
+    // PWA Install Prompt & Service Worker Registration (Web & iPhone Safari PWA only; skipped in Capacitor native APK)
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPwaPrompt = e;
+        renderHomePwaBanner();
+        if (currentTab === 'settings') renderSettingsView();
+    });
+
+    window.addEventListener('appinstalled', () => {
+        deferredPwaPrompt = null;
+        renderHomePwaBanner();
+        if (currentTab === 'settings') renderSettingsView();
+    });
+
+    if (!isNativeApp && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+        const isSecureWeb = window.location && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+        if (isSecureWeb) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+            });
+        }
+    }
+
     // Initialize app immediately with local recipes + instant web diff sync
+    renderHomePwaBanner();
     loadInitialRecipes();
 </script>
 
