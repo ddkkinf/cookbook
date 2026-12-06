@@ -1,5 +1,5 @@
 // Dev-Cook PWA Service Worker (iPhone / Android / Desktop Web Offline Support)
-const CACHE_VERSION = 'dev-cook-mxa0o7zf';
+const CACHE_VERSION = 'dev-cook-mxb4wpwh';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const IMAGE_CACHE = 'dev-cook-images-v1';
 
