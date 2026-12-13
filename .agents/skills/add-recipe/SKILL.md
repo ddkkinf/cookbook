@@ -20,7 +20,12 @@ Place new recipes under `recipe/<category>/RECIPE_<ROMANIZED_UPPER>.md`:
   - `# <emoji> <Title> 레시피`
   - Short intro paragraph + hero image `![alt](../../images/recipes/<slug>-hero.jpg)`
   - `## 📌 개요` with metadata bullets: `핵심 포인트`, `조리 분량` (e.g. `2인분 기준`), `조리 시간`, `난이도`, `코멘트`, `분류`
-  - `## 🛒 재료 (...)` with subsections and 4-column tables: `| 변수 | 재료 | 수량 / 분량 (g·ml) | 손질 및 비고 |`
+  - `## 🛒 재료 (...)` with subsections and 4-column tables: `| 변수 | 재료 | 수량 / 분량 | 손질 및 비고 |`
+    - **Single Canonical Unit Convention (중요):** Do NOT write dual parenthetical units like `2큰술 (약 30ml)` or `1/2개 (약 100g)`. Write **one single clean canonical unit** per ingredient — `cookbook-app` has a built-in culinary unit conversion table (`CULINARY_SEASONING_PROFILES` & `CULINARY_COUNT_PROFILES`) that automatically converts between `큰술·작은술·컵` ↔ `g·ml` and `개·대·알` ↔ `g` according to the user's unit settings:
+      - Liquids & oils: `ml` or `L` (e.g. `30ml`, `200ml`, `1L`)
+      - Dry seasonings, pastes, meats, noodles: `g` (e.g. `10g`, `300g`)
+      - Whole countable produce/items: `개`, `대`, `알`, `줄`, `장`, `조각`, `공기` (e.g. `1/2개`, `1대`, `3개`)
+      - In `## 🍳 조리 순서`, ALWAYS reference amounts via `{{varKey}}` and NEVER write a second hardcoded unit next to `{{varKey}}` (e.g. write `식용유({{oil}})의 2/3 분량`, NOT `식용유({{oil}})의 2/3 분량(약 1큰술)`).
     - **Scaling classification (`classifyIngredientRole`)**:
       - Liquids/broths (≥80ml) MUST start with `물`, `육수`, `멸치육수`, `다시마물`, or match `물 (또는 육수)` / `물 (사리용 추가)` to receive pot-evaporation scaling (`liquid`).
       - Ingredients containing `고추장` automatically link to the app's Gochujang Ratio Slider.
