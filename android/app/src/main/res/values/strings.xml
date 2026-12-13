@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="app_name">Developer\'s Recipe</string>
-    <string name="title_activity_main">Developer\'s Recipe</string>
-    <string name="package_name">com.ddkkinf.cookbook</string>
-    <string name="custom_url_scheme">com.ddkkinf.cookbook</string>
-</resources>
