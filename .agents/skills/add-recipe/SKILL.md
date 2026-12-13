@@ -32,7 +32,9 @@ Place new recipes under `recipe/<category>/RECIPE_<ROMANIZED_UPPER>.md`:
   - Optional `### 📌 조리 내 계량 변수` (`| 변수 | 항목 | 기준 분량 | 역할 |`)
   - `### 🥣 미리 준비할 용기` (`| 용기 | 용도 및 준비 포인트 |`)
   - `## 🍳 조리 순서 (Instructions)` with `### Step N. ...` (tag prep step with `[재료 손질]`), embed step image `![alt](../../images/recipes/<slug>-step.jpg)`, reference quantities via `{{varKey}}` and `{{servings}}`.
-    - Avoid accidental minute numbers in non-timer phrases (e.g. "10분 만에 완성"), since `extractTimersFromStep` turns every `N분`/`N초` in a step into a timer button with an inferred cooking kind.
+    - **Explicit Named Timers (중요):** At the end of every step that needs cooking timers (including variation modes and addons), explicitly name each timer using a blockquote directive so simultaneous multi-timers are unmistakably identifiable:
+      - `> ⏱️ **타이머:** \`파기름 향 내기 (30초)\` | \`토마토·양념 육즙 볶기 (1분 30초)\``
+      - If a step mentions a time word in passing (e.g. "1분 만에 끝나므로 미리 준비") that should NOT create a timer button, write `> ⏱️ **타이머:** 없음`.
   - `## 🔄 베리에이션` with `### [모드] ...` and `### [옵션] ...` (options use `#### [Step N에 추가]` or `#### [Step N 다음]`). Including `양념육`/`소스`/`미리`/`숙성` in a mode title links the recipe to the `🫙 밀프렙·소스` filter tab.
   - `## 💡 ... (Tips)`
 
