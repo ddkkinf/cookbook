@@ -4,8 +4,8 @@
 이 저장소의 `recipe/` 폴더에 마크다운 레시피를 추가하고 `main` 브랜치에 푸시하면, 별도 앱 저장소인 [`ddkkinf/cookbook-app`](https://github.com/ddkkinf/cookbook-app)의 **웹앱(PWA)**과 **안드로이드 앱**에 자동으로 반영됩니다!
 
 * 🌐 **웹앱 실행 (Vercel · 아이폰 PWA):** [https://cookbook-app-two.vercel.app/](https://cookbook-app-two.vercel.app/)
-* 📲 **안드로이드 앱(APK) 최신 다운로드:** [dev-cook.apk 바로 받기](https://github.com/ddkkinf/cookbook-app/releases/latest/download/dev-cook.apk) · [릴리스 페이지](https://github.com/ddkkinf/cookbook-app/releases)
-* 💻 **앱 소스 저장소:** [https://github.com/ddkkinf/cookbook-app](https://github.com/ddkkinf/cookbook-app)
+* 📲 **안드로이드 앱(APK) 최신 다운로드:** [dev-cook.apk 바로 받기](https://github.com/ddkkinf/cookbook/releases/latest/download/dev-cook.apk) · [릴리스 페이지](https://github.com/ddkkinf/cookbook/releases)
+* 💻 **앱 소스 저장소:** [https://github.com/ddkkinf/cookbook-app](https://github.com/ddkkinf/cookbook-app) *(Private)*
 
 ---
 
