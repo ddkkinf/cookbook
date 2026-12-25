@@ -5,3 +5,4 @@
   1. `node scripts/generate-manifest.mjs` 실행 (`recipes-manifest.json` 갱신)
   2. 변경된 레시피·이미지·매니페스트 파일을 모두 `git add` → `git commit` → `git push origin main`
 - **신규 레시피 작성 절차:** 새 레시피를 추가할 때는 `.agents/skills/add-recipe/SKILL.md` 스킬을 읽고 일러스트 생성, 파서 규칙, 검증, 푸시 절차를 그대로 따르세요.
+- **앱 기능 변경 시 스킬 동시 갱신:** `../cookbook-app`에서 레시피 파싱·계량·타이머·메타데이터 등 레시피 작성 규칙에 영향을 주는 기능을 추가하거나 변경할 때는, 반드시 이 저장소의 `.agents/skills/add-recipe/SKILL.md`(및 필요 시 `README.md`·`CLAUDE.md`)도 함께 업데이트해 참여자/Fork 사용자가 항상 최신 기준으로 레시피를 작성할 수 있게 유지하세요.
